@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MALLA-SOS · Central de rescatistas</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <span class="logo">SOS</span>
+      <div>
+        <h1>MALLA-SOS</h1>
+        <p>Central de rescatistas</p>
+      </div>
+    </div>
+    <div class="estados">
+      <span class="pildora" id="estado-mqtt"><i></i><b>MQTT</b> <span>conectando…</span></span>
+      <button class="pildora" id="estado-nodo" title="Elegir el puerto COM del Nodo B"><i></i><b>Nodo B</b> <span>—</span></button>
+      <button class="pildora boton-nombre" id="boton-nombre" title="Cambiar nombre de esta pantalla"></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="resumen">
+      <div class="dato rojo"><span id="num-pendientes">0</span><small>Pendientes</small></div>
+      <div class="dato ambar"><span id="num-camino">0</span><small>En camino</small></div>
+      <div class="dato"><span id="num-personas">0</span><small>Personas por atender</small></div>
+      <div class="dato"><span id="num-total">0</span><small>SOS recibidos</small></div>
+    </section>
+
+    <section class="herramientas">
+      <div class="filtros">
+        <button data-filtro="pendiente" class="activo">Pendientes</button>
+        <button data-filtro="en_camino">En camino</button>
+        <button data-filtro="atendido">Atendidos</button>
+        <button data-filtro="todos">Todos</button>
+        <button data-filtro="registro">Registro técnico</button>
+      </div>
+      <div class="acciones">
+        <button id="boton-sonido" class="secundario">Sonido: sí</button>
+        <button id="boton-exportar" class="secundario">Exportar a Excel (CSV)</button>
+      </div>
+    </section>
+
+    <section id="lista" class="lista" aria-live="polite"></section>
+    <p id="vacio" class="vacio">Esperando SOS…</p>
+
+    <section id="registro" class="registro" hidden>
+      <div class="registro-info">
+        <b>Lo que entra y sale por el cable USB del Nodo B</b>
+        <p>Cada SOS llega como <code>MSG,&lt;cabecera de 19 bytes + contenido en hex&gt;,&lt;RSSI&gt;,&lt;SNR&gt;</code>.
+          La central responde <code>ACK,&lt;id&gt;</code>.</p>
+      </div>
+      <ol id="registro-lineas"></ol>
+    </section>
+  </main>
+
+  <div id="avisos" class="avisos"></div>
+
+  <dialog id="dialogo-nombre">
+    <form method="dialog">
+      <h2>¿Quién usa esta pantalla?</h2>
+      <p>Se muestra cuando confirmas que vas en camino a un SOS.</p>
+      <input id="campo-nombre" maxlength="30" placeholder="Ej. Rescatista 1, Ambulancia 2" required>
+      <button>Entrar</button>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-nodo">
+    <form method="dialog">
+      <h2>Conectar el Nodo B</h2>
+      <p>Enchufa el ESP32 por cable USB y elige su puerto COM. Los que parecen un ESP32 aparecen marcados.</p>
+      <select id="campo-puerto"></select>
+      <p id="error-nodo" class="error-nodo" hidden></p>
+      <div class="botones">
+        <button value="conectar" id="boton-conectar">Conectar</button>
+        <button value="desconectar" class="secundario" id="boton-desconectar">Desconectar</button>
+        <button value="cancelar" class="secundario">Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-chat">
+    <h2>Chat del SOS <span id="chat-caso"></span></h2>
+    <p>La recepción por el rescatista no garantiza que el vecino haya leído el mensaje.</p>
+    <div id="chat-mensajes" aria-live="polite"></div>
+    <form id="form-chat">
+      <label for="chat-texto">Mensaje del hospital</label>
+      <textarea id="chat-texto" rows="3" required></textarea>
+      <p id="chat-estado" role="status">Máximo 160 bytes UTF-8.</p>
+      <div class="botones">
+        <button type="submit" id="chat-enviar">Enviar</button>
+        <button type="button" class="secundario" id="chat-cerrar">Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/vendor/mqtt.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
