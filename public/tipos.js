@@ -1,4 +1,4 @@
-// Tipos de emergencia: los mismos 5 de la app MALLA-SOS (codec/PayloadCodec.kt, EmergencyType).
+// Tipos de emergencia: los mismos 5 de la app Chaski (codec/PayloadCodec.kt, EmergencyType).
 // gravedad: 3 = crítica, 2 = alta, 1 = media  (sirve para ordenar la lista; es provisional)
 
 export const TIPOS = {

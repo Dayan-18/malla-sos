@@ -1,4 +1,4 @@
-// Dashboard de la central MALLA-SOS.
+// Dashboard de la central Chaski.
 // Se conecta al broker MQTT local (en la laptop de la central) por WebSocket.
 // No usa internet: todo viene del servidor de la red local.
 
@@ -288,7 +288,7 @@ function pintar () {
   $('#num-camino').textContent = casos.filter((s) => s.estado === 'en_camino').length
   $('#num-personas').textContent = pendientes.reduce((n, s) => n + (s.personas || 0), 0)
   $('#num-total').textContent = casos.length
-  document.title = pendientes.length ? `(${pendientes.length}) MALLA-SOS · Central` : 'MALLA-SOS · Central'
+  document.title = pendientes.length ? `(${pendientes.length}) Chaski · Central` : 'Chaski · Central'
 
   const verRegistro = filtro === 'registro'
   $('#registro').hidden = !verRegistro
@@ -372,7 +372,7 @@ function exportarCsv () {
   const csv = '﻿' + [cols.join(';'), ...filas].join('\r\n') // BOM + ";" para que Excel lo abra bien
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-  a.download = `mallasos-sos-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`
+  a.download = `chaski-sos-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`
   a.click()
   URL.revokeObjectURL(a.href)
 }
@@ -455,6 +455,19 @@ $('#boton-sonido').textContent = `Sonido: ${sonido ? 'sí' : 'no'}`
 $('#boton-exportar').addEventListener('click', exportarCsv)
 $('#boton-nombre').addEventListener('click', pedirNombre)
 $('#estado-nodo').addEventListener('click', abrirDialogoNodo)
+
+// Tema claro / oscuro (solo visual; la preferencia queda en este navegador)
+function pintarBotonTema () {
+  const oscuro = document.documentElement.dataset.tema === 'oscuro'
+  $('#boton-tema').textContent = oscuro ? 'Tema claro' : 'Tema oscuro'
+}
+$('#boton-tema').addEventListener('click', () => {
+  const tema = document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro'
+  document.documentElement.dataset.tema = tema
+  localStorage.setItem('chaski.tema', tema)
+  pintarBotonTema()
+})
+pintarBotonTema()
 document.addEventListener('click', () => prepararAvisos(), { once: true })
 
 setInterval(() => { if (filtro !== 'registro') pintar() }, 30000) // refresca los "hace X min"

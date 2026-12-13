@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 100 1140 1000" role="img" aria-label="Chaski">
+  <g fill="none" stroke="#F8A35F" stroke-width="70" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M347 310 Q623 80 900 310"/>
+    <path d="M440 415 Q622 265 803 415"/>
+    <path d="M128 1025 L433 683 L605 858 L815 627 L1135 1025"/>
+  </g>
+  <circle cx="623" cy="524" r="72" fill="#F8A35F"/>
+</svg>

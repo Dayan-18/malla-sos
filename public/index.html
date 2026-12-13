@@ -3,15 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MALLA-SOS · Central de rescatistas</title>
+  <title>Chaski · Central de rescatistas</title>
+  <meta name="theme-color" content="#F8A35F">
+  <link rel="icon" href="chaski-logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap">
+  <script>
+    // Tema claro u oscuro antes de pintar, para que no parpadee.
+    (function () {
+      var t = localStorage.getItem('chaski.tema')
+      if (t !== 'claro' && t !== 'oscuro') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'
+      document.documentElement.dataset.tema = t
+    })()
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="barra">
     <div class="marca">
-      <span class="logo">SOS</span>
+      <svg class="logo" viewBox="60 100 1140 1000" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="80" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M347 310 Q623 80 900 310"/>
+          <path d="M440 415 Q622 265 803 415"/>
+          <path d="M128 1025 L433 683 L605 858 L815 627 L1135 1025"/>
+        </g>
+        <circle cx="623" cy="524" r="76" fill="currentColor"/>
+      </svg>
       <div>
-        <h1>MALLA-SOS</h1>
+        <h1>Chaski</h1>
         <p>Central de rescatistas</p>
       </div>
     </div>
@@ -19,6 +39,7 @@
       <span class="pildora" id="estado-mqtt"><i></i><b>MQTT</b> <span>conectando…</span></span>
       <button class="pildora" id="estado-nodo" title="Elegir el puerto COM del Nodo B"><i></i><b>Nodo B</b> <span>—</span></button>
       <button class="pildora boton-nombre" id="boton-nombre" title="Cambiar nombre de esta pantalla"></button>
+      <button class="pildora boton-tema" id="boton-tema" type="button" title="Cambiar entre tema claro y oscuro">Tema oscuro</button>
     </div>
   </header>
 
