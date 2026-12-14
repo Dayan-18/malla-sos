@@ -227,7 +227,7 @@ private fun MessageCard(message: MessageEntity, isNext: Boolean, chats: Int, onC
                 }
             }
             Text(
-                "${formatDateTime(message.createdAt)} · ${timeAgo(message.createdAt)} · Saltos: ${message.hopsLeft}",
+                "${formatDateTime(message.createdAt)} · ${timeAgo(message.createdAt)}",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

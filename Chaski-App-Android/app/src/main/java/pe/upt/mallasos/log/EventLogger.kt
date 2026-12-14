@@ -51,6 +51,8 @@ class EventLogger(
         hopsLeft: Int?,
         extra: String?,
     ) {
+        // Copia en logcat (etiqueta "Chaski") para diagnosticar la red con el teléfono por USB.
+        android.util.Log.i("Chaski", "$event uid=$uid peer=$peerId extra=$extra")
         val identity = settings.requireIdentity()
         val config = settings.testConfig.first()
         dao.insert(

@@ -5,7 +5,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import pe.upt.mallasos.data.datastore.NodeMode
 import pe.upt.mallasos.data.datastore.SettingsStore
 import pe.upt.mallasos.data.db.MallaDatabase
 import pe.upt.mallasos.data.db.MessageEntity
@@ -86,6 +89,8 @@ class AppContainer(context: Context) {
             MessageExchange(database.messages(), logger, settings::takeSequence),
             logger,
         ),
+        ownerMode = settings.identity.map { it?.mode == NodeMode.PUESTO }.distinctUntilChanged(),
+        queueChanges = database.messages().observeQueuedIds().distinctUntilChanged(),
     )
 
     val traffic = TrafficGenerator(settings.testConfig, sosRepository::createNormal)

@@ -128,6 +128,10 @@ abstract class MessageDao : MessageStore, QueueStore {
     @Query("SELECT * FROM messages WHERE type IN (1, 2) ORDER BY enqueuedAt DESC")
     abstract fun observeVisible(): Flow<List<MessageEntity>>
 
+    /** Cambia cuando entra o sale algo de la cola: avisa que hay que intercambiar ya. */
+    @Query("SELECT uid FROM messages WHERE state IN ('PENDING', 'CARRIED')")
+    abstract fun observeQueuedIds(): Flow<List<String>>
+
     @Query(
         "SELECT COUNT(*) FROM messages WHERE type IN (1, 2) AND state IN ('PENDING', 'CARRIED')",
     )

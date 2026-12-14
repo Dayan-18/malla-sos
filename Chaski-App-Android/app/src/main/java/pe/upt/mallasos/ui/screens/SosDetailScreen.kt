@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import pe.upt.mallasos.R
-import pe.upt.mallasos.codec.ANY_POST
 import pe.upt.mallasos.codec.MessageType
 import pe.upt.mallasos.codec.HEADER_SIZE
 import pe.upt.mallasos.codec.PayloadCodec
@@ -121,7 +120,9 @@ fun SosDetailScreen(
             )
             return@Column
         }
-        val chatEnabled = canRelay && message.type == MessageType.SOS.code
+        val isSos = message.type == MessageType.SOS.code
+        // El rescatista conversa sobre cualquier SOS; el vecino, sobre el suyo.
+        val chatEnabled = isSos && (canRelay || message.isOwn)
         val scroll = rememberScrollState()
         LaunchedEffect(chats.size, scroll.maxValue) {
             if (chatEnabled && chats.isNotEmpty()) scroll.animateScrollTo(scroll.maxValue)
@@ -137,7 +138,7 @@ fun SosDetailScreen(
             Header(message)
             Data(message, aliasOf)
             SectionTitle("Recorrido")
-            Timeline(timeline)
+            Timeline(timeline, message)
             if (canAttend && message.loraState == 0) {
                 PrimaryButton(
                     text = if (message.attended) "Deshacer atendido" else "Marcar atendido",
@@ -155,9 +156,9 @@ fun SosDetailScreen(
                 } else {
                     Text(
                         when {
-                            message.loraState == 1 -> "En espera de que Nodo B guarde el SOS."
+                            message.loraState == 1 -> "Enviando al hospital por LoRa…"
                             message.centralStatus > 0 -> "Hospital confirmó el estado del SOS."
-                            else -> "SOS guardado en Nodo B; el hospital aún no confirmó un estado."
+                            else -> "Llegó a la central; esperando respuesta del hospital."
                         },
                     )
                     val status = maxOf(message.centralStatus, message.requestedCentralStatus)
@@ -171,29 +172,21 @@ fun SosDetailScreen(
                         Text("Cambio pendiente de confirmación del hospital.")
                     }
                 }
-                if (message.type == MessageType.SOS.code) {
-                    SectionTitle("Chat de este SOS")
+            }
+            if (chatEnabled) {
+                SectionTitle("Mensajes")
+                if (chats.isEmpty()) {
                     Text(
-                        "Los mensajes se entregan cuando haya conexión; no confirman ayuda física.",
-                        style = MaterialTheme.typography.bodySmall,
+                        if (canRelay) "Aún no hay mensajes. Escribe abajo para avisar al vecino y al hospital."
+                        else "Aún no hay mensajes. Aquí verás lo que te responda el rescatista.",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (chats.isEmpty()) {
-                        Text(
-                            "Aún no hay mensajes. Escribe abajo para avisar al hospital.",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                    chats.sortedBy { it.createdAt }.forEach { chat ->
-                        ChatBubble(chat, aliasOf)
-                    }
+                }
+                chats.sortedBy { it.createdAt }.forEach { chat ->
+                    ChatBubble(chat, aliasOf)
                 }
             }
-            Text(
-                "${message.uid.take(8)}·${message.uid.drop(8)}",
-                style = TechnicalText,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
         if (chatEnabled) {
             ChatInputBar(
@@ -250,17 +243,12 @@ private fun Data(message: MessageEntity, aliasOf: (Int) -> String) {
                 )
                 if (sos.message.isNotEmpty()) DataRow("Mensaje", sos.message)
             }
-            DataRow("Origen", aliasOf(message.originId))
+            DataRow("Enviado por", if (message.isOwn) "Tú" else aliasOf(message.originId))
             if (message.centralStatus > 0) {
-                DataRow("Central LoRa", if (message.centralStatus >= 2) "Atendido" else "Ayuda en camino")
+                DataRow("Hospital", if (message.centralStatus >= 2) "Atendido" else "Ayuda en camino")
             }
-            DataRow(
-                "Destino",
-                if (message.destId == ANY_POST) "Cualquier puesto" else aliasOf(message.destId),
-            )
             DataRow("Creado", message.createdAt.formatted(dateFormat))
-            DataRow("Tiempo de vida", ttlLeft(message))
-            DataRow("Saltos restantes", message.hopsLeft.toString())
+            DataRow("Válido por", ttlLeft(message))
         }
     }
 }
@@ -279,7 +267,15 @@ private fun DataRow(label: String, value: String) {
 }
 
 @Composable
-private fun Timeline(entries: List<TimelineEntry>) {
+private fun Timeline(events: List<TimelineEntry>, message: MessageEntity) {
+    // Los pasos por LoRa no dejan evento con hora: se añaden al final según el estado del SOS.
+    val lora = buildList {
+        if (message.loraState >= 1) add("Enviado al hospital por LoRa")
+        if (message.loraState >= 2) add("Guardado en la central")
+        if (message.centralStatus >= 1) add("Hospital: ayuda en camino")
+        if (message.centralStatus >= 2) add("Hospital: caso atendido")
+    }.map { TimelineEntry(0L, it) }
+    val entries = events + lora
     if (entries.isEmpty()) {
         Text(
             "Sin eventos registrados",
@@ -304,11 +300,13 @@ private fun Timeline(entries: List<TimelineEntry>) {
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
-                Text(
-                    entry.tsMs.formatted(clockFormat),
-                    style = TechnicalText,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (entry.tsMs > 0) {
+                    Text(
+                        entry.tsMs.formatted(clockFormat),
+                        style = TechnicalText,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
@@ -332,7 +330,7 @@ private fun ChatBubble(chat: MessageEntity, aliasOf: (Int) -> String) {
     val who = when {
         hospital -> "Hospital"
         mine -> "Tú"
-        else -> aliasOf(chat.originId)
+        else -> "Rescatista ${aliasOf(chat.originId)}"
     }
     Row(
         Modifier.fillMaxWidth(),
@@ -354,10 +352,9 @@ private fun ChatBubble(chat: MessageEntity, aliasOf: (Int) -> String) {
             if (mine) {
                 Text(
                     when {
-                        chat.loraState == 2 -> "✓ Guardado en Nodo B"
-                        chat.state == MessageState.DELIVERED ->
-                            "✓ Recibido por rescatista; hospital sin confirmar"
-                        else -> "… En cola; esperando conexión"
+                        chat.loraState == 2 -> "✓ Llegó al hospital"
+                        chat.state == MessageState.DELIVERED -> "✓ Recibido"
+                        else -> "Enviando…"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = textColor,

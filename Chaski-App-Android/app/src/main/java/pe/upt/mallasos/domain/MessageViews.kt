@@ -15,24 +15,24 @@ fun postPanelItems(messages: List<MessageEntity>): List<MessageEntity> = message
 
 data class TimelineEntry(val tsMs: Long, val label: String)
 
-/** Recorrido de un mensaje para el Detalle del SOS. [aliasOf] nombra a un nodo. */
+/**
+ * Recorrido sencillo de un mensaje para el Detalle del SOS: solo los pasos que entiende una
+ * persona (creado, a quién pasó, quién lo recibió). Los reintentos, duplicados y confirmaciones
+ * técnicas no se muestran. [aliasOf] nombra a un nodo.
+ */
 fun timelineEntries(events: List<EventEntity>, aliasOf: (Int) -> String): List<TimelineEntry> =
     events.mapNotNull { event ->
         val peer = event.peerId?.let(aliasOf) ?: "un vecino"
         val label = when (event.event) {
-            Events.CREATED -> "Creado"
-            Events.SENT -> "Enviado a $peer"
-            Events.RETRY -> "Reintento hacia $peer"
-            Events.ACK_HOP_RX -> "Entregado a $peer (ACK salto)"
+            Events.CREATED -> "SOS enviado desde este teléfono"
+            Events.ACK_HOP_RX -> "Pasó a $peer"
             Events.RECEIVED -> "Recibido de $peer"
-            Events.DUPLICATE_DROPPED -> "Copia repetida de $peer descartada"
-            Events.DELIVERED_FINAL -> "Entregado en este puesto"
-            Events.ACK_FINAL_RX -> "Confirmado por el destino (ACK final vía $peer)"
-            Events.PURGED -> "Copia local borrada"
-            Events.EXPIRED -> "Vencido"
+            Events.DELIVERED_FINAL -> "Llegó a este rescatista"
+            Events.ACK_FINAL_RX -> "Recibido por el rescatista"
+            Events.EXPIRED -> "Venció sin entregarse"
             Events.QUEUE_EVICTED -> "Descartado por cola llena"
             else -> null
         }
         label?.let { TimelineEntry(event.tsMs, it) }
-    }
+    }.distinctBy { it.label }
 

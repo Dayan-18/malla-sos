@@ -192,6 +192,8 @@ class MessageExchange(
             if (!ack.isCompleted) writeAttempt(message, event)
             withTimeoutOrNull(timings.ackTimeoutMs) { ack.await() } ?: return false
             store.markCarried(message.uid)
+            // Ya está en manos de su destinatario: no hay a quién más llevárselo.
+            if (message.destId == peer.nodeId) store.confirmDelivered(message.uid, clockMs())
             return true
         }
 
@@ -264,6 +266,9 @@ class MessageExchange(
                 }
             } else {
                 events.log(Events.DUPLICATE_DROPPED, uid, peer.nodeId, header.hopsLeft)
+                // El vecino aún carga una copia de algo que ya llegó aquí: se le confirma otra vez
+                // para que la borre y deje de llevarla.
+                if (isFinal) sendAckFinal(header)
             }
             sendAckHop(frame)
         }

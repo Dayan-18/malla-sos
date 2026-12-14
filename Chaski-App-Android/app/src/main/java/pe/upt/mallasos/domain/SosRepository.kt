@@ -2,6 +2,7 @@ package pe.upt.mallasos.domain
 
 import kotlinx.coroutines.flow.first
 import pe.upt.mallasos.codec.ANY_POST
+import pe.upt.mallasos.data.datastore.NodeMode
 import pe.upt.mallasos.codec.ChatPayload
 import pe.upt.mallasos.codec.MessageType
 import pe.upt.mallasos.codec.PayloadCodec
@@ -34,7 +35,9 @@ class SosRepository(
                 type = MessageType.CHAT.code,
                 priority = Priority.SOS,
                 originId = identity.nodeId,
-                destId = ANY_POST,
+                // El vecino escribe a cualquier rescatista; el rescatista responde al vecino
+                // que pidió ayuda, para que su mensaje le llegue por Wi-Fi Direct.
+                destId = if (identity.mode == NodeMode.PUESTO) sos.originId else ANY_POST,
                 seq = seq,
                 createdAt = now,
                 ttlHours = config.ttlHours,

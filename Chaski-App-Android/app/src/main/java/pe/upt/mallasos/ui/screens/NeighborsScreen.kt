@@ -172,8 +172,8 @@ private fun TechRow(label: String, value: String) {
 private fun PeerRow(peer: P2pPeer) {
     NodeRow(
         icon = if (peer.status == 0) R.drawable.ic_router else R.drawable.ic_wifi_tethering,
-        title = peer.name.ifBlank { "Sin nombre" },
-        detail = peer.address,
+        title = peer.alias ?: peer.name.ifBlank { "Sin nombre" },
+        detail = if (peer.isRescuer) "Rescatista" else "Vecino",
         status = peerStatusLabel(peer.status),
     )
 }
@@ -184,7 +184,7 @@ private fun KnownRow(node: KnownNodeEntity) {
         icon = if (node.isPuesto) R.drawable.ic_apartment else R.drawable.ic_person,
         title = node.alias,
         detail = formatNodeId(node.nodeId),
-        status = "${if (node.isPuesto) "Puesto" else "Normal"} · visto ${timeAgo(node.lastSeenAt)}",
+        status = "${if (node.isPuesto) "Rescatista" else "Vecino"} · visto ${timeAgo(node.lastSeenAt)}",
     )
 }
 

@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pe.upt.mallasos.codec.ANY_POST
@@ -19,6 +20,7 @@ import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketTimeoutException
 
 const val SESSION_PORT = 8988
 
@@ -61,6 +63,40 @@ class SessionRunner(
             val socket = server.use { it.accept() }
             run(socket, local, onSession)
         }
+
+    /**
+     * Rescatista con la red Chaski: atiende a todos los vecinos que se unan, varios a la vez, hasta
+     * que se cancele. El fallo de un vecino no afecta a los demás.
+     */
+    suspend fun serveMany(local: LocalNode, onSession: suspend (PeerSession) -> Unit) {
+        withContext(Dispatchers.IO) {
+            ServerSocket().use { server ->
+                server.reuseAddress = true
+                // Espera corta para revisar a menudo si hay que dejar de atender.
+                server.soTimeout = 1_000
+                server.bind(InetSocketAddress(port))
+                coroutineScope {
+                    while (true) {
+                        ensureActive()
+                        val socket = try {
+                            server.accept()
+                        } catch (_: SocketTimeoutException) {
+                            continue
+                        }
+                        launch {
+                            try {
+                                run(socket, local, onSession)
+                            } catch (_: IOException) {
+                                // El vecino se fue a mitad de la sesión: lo pendiente sigue en cola.
+                            } catch (_: MalformedMessageException) {
+                                // HELLO o mensaje no válido: se ignora a ese vecino.
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     /** El servidor del Group Owner puede tardar en abrir: se reintenta unas cuantas veces. */
     suspend fun <T> connect(

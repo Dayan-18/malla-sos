@@ -23,19 +23,33 @@ class PeerContact(
     private val logger: EventLogger,
 ) : ContactSession {
 
-    override suspend fun run(group: P2pGroup) {
+    override suspend fun run(group: P2pGroup): Boolean {
         val identity = settings.requireIdentity()
         val local = LocalNode(identity.nodeId, identity.alias, identity.mode)
-        try {
+        return try {
             if (group.isGroupOwner) {
                 runner.serve(local) { onSession(local, it) }
             } else {
                 runner.connect(group.ownerAddress, local) { onSession(local, it) }
             }
+            true
         } catch (error: IOException) {
             logFailure(error.javaClass.simpleName)
+            false
         } catch (_: MalformedMessageException) {
             logFailure("malformed")
+            false
+        }
+    }
+
+    /** Rescatista con la red Chaski abierta: atiende a cada vecino que se una. */
+    override suspend fun serveAll(group: P2pGroup) {
+        val identity = settings.requireIdentity()
+        val local = LocalNode(identity.nodeId, identity.alias, identity.mode)
+        try {
+            runner.serveMany(local) { onSession(local, it) }
+        } catch (error: IOException) {
+            logFailure(error.javaClass.simpleName)
         }
     }
 

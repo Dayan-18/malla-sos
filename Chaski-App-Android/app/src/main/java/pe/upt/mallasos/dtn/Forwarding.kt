@@ -22,7 +22,10 @@ object Forwarding {
         val cameFromPeer = message.originId == peer.nodeId || message.receivedFrom == peer.nodeId
         val hopsAllowed = message.hopsLeft > 0 ||
             isDestination(message.destId, peer.nodeId, peer.mode)
-        return !expired && !cameFromPeer && hopsAllowed
+        // Lo que ya salió por LoRa no lo cargan los vecinos: solo se entrega directo a su destino
+        // (por ejemplo, la respuesta del rescatista al vecino que pidió ayuda).
+        val sentByLora = message.loraState > 0 && message.destId != peer.nodeId
+        return !expired && !cameFromPeer && hopsAllowed && !sentByLora
     }
 
     /** Cola en orden de salida, sin lo que este vecino no debe recibir. */

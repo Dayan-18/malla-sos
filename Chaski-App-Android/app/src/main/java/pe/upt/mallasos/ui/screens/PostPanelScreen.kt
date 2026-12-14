@@ -177,7 +177,7 @@ private fun PostCard(
                 )
             }
             Text(
-                "De ${aliasOf(message.originId)} · Saltos restantes: ${message.hopsLeft} · " +
+                "De ${aliasOf(message.originId)} · " +
                     "Recibido ${formatDateTime(message.enqueuedAt)} (${timeAgo(message.enqueuedAt)})" +
                     if (chats > 0) " · Chat: $chats" else "",
                 style = MaterialTheme.typography.labelMedium,
