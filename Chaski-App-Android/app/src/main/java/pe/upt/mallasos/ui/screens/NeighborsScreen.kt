@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import pe.upt.mallasos.R
 import pe.upt.mallasos.data.datastore.formatNodeId
 import pe.upt.mallasos.data.db.KnownNodeEntity
-import pe.upt.mallasos.domain.LinkTimings
 import pe.upt.mallasos.p2p.P2pPeer
 import pe.upt.mallasos.p2p.P2pState
 import pe.upt.mallasos.p2p.groupOwnerIntentValue
@@ -52,7 +51,6 @@ fun NeighborsScreen(
     serviceRunning: Boolean,
     locationEnabled: Boolean,
     goIntent: String,
-    timings: LinkTimings?,
     knownNodes: List<KnownNodeEntity>,
     onSearch: () -> Unit,
     onWifiSettings: () -> Unit,
@@ -82,7 +80,6 @@ fun NeighborsScreen(
                 Warning("Ubicación del sistema apagada: muchos teléfonos no buscan pares sin ella")
             }
             LinkCard(p2p, serviceRunning, goIntent)
-            TimingsCard(timings)
             PrimaryButton(
                 "Buscar ahora",
                 onSearch,
@@ -155,20 +152,6 @@ private fun LinkCard(p2p: P2pState, serviceRunning: Boolean, goIntent: String) {
                 TechRow("IP del Group Owner", group.ownerAddress)
             }
             TechRow("Intent de Group Owner", intent)
-        }
-    }
-}
-
-@Composable
-private fun TimingsCard(timings: LinkTimings?) {
-    fun ms(value: Long?) = value?.let { "$it ms" } ?: "—"
-    MallaCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Últimos tiempos", style = MaterialTheme.typography.titleSmall)
-            TechRow("T0 → T1", ms(timings?.t0ToT1))
-            TechRow("T1 → T2", ms(timings?.t1ToT2))
-            TechRow("T2 → T3", ms(timings?.t2ToT3))
-            TechRow("Total", ms(timings?.total))
         }
     }
 }

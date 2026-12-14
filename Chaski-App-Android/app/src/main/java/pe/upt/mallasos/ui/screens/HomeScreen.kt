@@ -42,8 +42,6 @@ import pe.upt.mallasos.data.datastore.Identity
 import pe.upt.mallasos.data.datastore.NodeMode
 import pe.upt.mallasos.Branding
 import pe.upt.mallasos.data.datastore.formatNodeId
-import pe.upt.mallasos.domain.SECRET_TAPS
-import pe.upt.mallasos.domain.secretTapsHint
 import pe.upt.mallasos.ui.components.IconBubble
 import pe.upt.mallasos.ui.components.MallaCard
 import pe.upt.mallasos.ui.components.Pill
@@ -63,14 +61,11 @@ fun HomeScreen(
     onMessages: () -> Unit,
     onNeighbors: () -> Unit,
     onPost: () -> Unit,
-    onSecretSettings: () -> Unit,
-    testMode: Boolean,
     panelPending: Int,
     onReactivate: () -> Unit,
     loraStatus: String,
     onMode: (NodeMode) -> Unit,
 ) {
-    var taps by rememberSaveable { mutableIntStateOf(0) }
     var choosingMode by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     if (choosingMode) {
@@ -128,9 +123,6 @@ fun HomeScreen(
         }
         ServiceBanner(network, queued, onReactivate)
         TextButton(onClick = { choosingMode = true }) { Text("Cambiar modo: ${identity.mode.label}") }
-        if (testMode) {
-            Pill("Modo pruebas activo", R.drawable.ic_tune, malla.neutral, malla.neutralContainer)
-        }
         SosButton(
             onClick = onSos,
             minHeight = 168.dp,
@@ -173,13 +165,6 @@ fun HomeScreen(
             )
         }
         Spacer(Modifier.weight(1f))
-        // Siempre ocupa su línea: si el pie se moviera, los toques siguientes caerían fuera.
-        Text(
-            secretTapsHint(taps).orEmpty(),
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
         Text(
             "${Branding.CREDIT} · ID ${formatNodeId(identity.nodeId)}",
             style = TechnicalText,
@@ -187,17 +172,7 @@ fun HomeScreen(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                ) {
-                    taps++
-                    if (taps >= SECRET_TAPS) {
-                        taps = 0
-                        onSecretSettings()
-                    }
-                },
+                .heightIn(min = 48.dp),
         )
     }
 }

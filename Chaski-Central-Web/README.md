@@ -1,4 +1,4 @@
-# MALLA-SOS · Dashboard de la central
+# Chaski · Central de rescatistas
 
 Página web de la **central de rescatistas**. La laptop de la central tiene el **Nodo B** (ESP32 + LoRa) conectado por **cable USB**. Los SOS y chats se muestran al recibirse, sin esperar al guardado en la laptop. La rapidez depende de la conexión y los reintentos. **No usa internet.**
 
@@ -49,7 +49,7 @@ Con la terminal también se puede: `npm start` o `npm start -- --puerto COM5`.
 MSG,<bytes del paquete LoRa en hexadecimal>,<RSSI>,<SNR>
 ```
 
-El ESP32 comprueba la cabecera versión 1 y su longitud, usa el ID para conservar y confirmar la cola, y pasa a hex el paquete con RSSI y SNR. La página interpreta el contenido igual que la app. Véase `../README-INTEGRACION.md` para declarar los campos.
+El ESP32 comprueba la cabecera versión 1 y su longitud, usa el ID para conservar y confirmar la cola, y pasa a hex el paquete con RSSI y SNR. La página interpreta el contenido igual que la app.
 
 Ejemplo real: `MSG,11010F3E9A110001FFFFFFFF6B05B77A1802330202 3F01F5433F9BD61FF4F5…,-119,-4.4` (sin espacios).
 
@@ -62,59 +62,9 @@ ACK,<id>
 
 `id` son 12 caracteres hex: origen (8) + secuencia (4), por ejemplo `ACK,0F3E9A110001`. Para atendido se envía `DONE,<id>`. El Nodo B reenvía ambos por LoRa. Una vez guardado el estado, el teléfono devuelve `RCV,ACK,<id>` o `RCV,DONE,<id>` por Nodo A y LoRa; Nodo B lo imprime por USB.
 
-El servidor guarda y reintenta los estados sin recibo cada 10 segundos, uno a la vez. Si el caso avanza mientras falta el recibo, se reintenta solo el estado más reciente. Al actualizar, los casos antiguos en camino o atendidos se consideran sin confirmar. Requiere los sketches actuales de `MALLASOS/firmware` en ambos nodos y la APK actualizada; el recibo no confirma la llegada física de ayuda.
+El servidor guarda y reintenta los estados sin recibo cada 10 segundos, uno a la vez. Si el caso avanza mientras falta el recibo, se reintenta solo el estado más reciente. Al actualizar, los casos antiguos en camino o atendidos se consideran sin confirmar. Requiere los sketches de `../Chaski-App-Android/firmware` en ambos nodos y la APK actualizada; el recibo no confirma la llegada física de ayuda.
 
 Carga el firmware actualizado de Nodo B para enviar por USB inmediatamente los eventos recién recibidos. Nodo B guarda hasta 32 eventos pendientes en memoria no volátil (la capacidad real depende del espacio flash). Necesita alimentación independiente para recibir mientras la computadora está apagada. Repite por USB los SOS y estados pendientes por turnos hasta que el servidor los guarde y responda `SAVED,M<id>`, `SAVED,A<id>` o `SAVED,D<id>`. El rescatista puede enviar cambios como `UPD,ACK,<id>` y `UPD,DONE,<id>` a través de Nodo B. El ESP32 no sirve la página: para verla debe arrancarse el servidor de la laptop.
-
-### Esqueleto histórico del Nodo B (Arduino, **no usar para el protocolo bidireccional**)
-
-Va en dos núcleos, como propuso el electrónico: el núcleo 0 escucha LoRa y el núcleo 1 maneja el cable. Así no se pierden paquetes mientras se escribe por el serial.
-
-```cpp
-#include <SPI.h>
-#include <LoRa.h>                       // librería "LoRa" de Sandeep Mistry (SX1276/SX1278)
-
-struct Linea { char texto[600]; };
-QueueHandle_t haciaCable;               // paquetes LoRa ya convertidos a "MSG,..."
-QueueHandle_t haciaLoRa;                // ACK que llegan por el cable
-
-void tareaLoRa(void *) {                // núcleo 0: es el ÚNICO que toca el módulo LoRa
-  Linea l;
-  for (;;) {
-    int n = LoRa.parsePacket();
-    if (n > 0) {
-      int i = sprintf(l.texto, "MSG,");
-      while (LoRa.available() && i < 560) i += sprintf(l.texto + i, "%02X", LoRa.read());
-      sprintf(l.texto + i, ",%d,%.1f", LoRa.packetRssi(), LoRa.packetSnr());
-      xQueueSend(haciaCable, &l, 0);
-    }
-    if (xQueueReceive(haciaLoRa, &l, 0)) {   // reenviar el ACK por LoRa
-      LoRa.beginPacket(); LoRa.print(l.texto); LoRa.endPacket();
-    }
-    vTaskDelay(1);
-  }
-}
-
-void setup() {
-  Serial.begin(115200);
-  LoRa.setPins(5, 14, 2);               // CS, RESET, DIO0: ajustar al cableado
-  LoRa.begin(433E6);                    // 433E6 para SX1278; 915E6 para SX1276
-  LoRa.setSpreadingFactor(9);
-  haciaCable = xQueueCreate(10, sizeof(Linea));
-  haciaLoRa = xQueueCreate(5, sizeof(Linea));
-  xTaskCreatePinnedToCore(tareaLoRa, "lora", 8192, NULL, 2, NULL, 0);
-}
-
-void loop() {                           // núcleo 1: solo el cable USB
-  Linea l;
-  if (xQueueReceive(haciaCable, &l, 0)) Serial.println(l.texto);
-  if (Serial.available()) {
-    String s = Serial.readStringUntil('\n');
-    s.trim();
-    if (s.startsWith("ACK,")) { strncpy(l.texto, s.c_str(), sizeof(l.texto) - 1); l.texto[sizeof(l.texto) - 1] = 0; xQueueSend(haciaLoRa, &l, 0); }
-  }
-}
-```
 
 ## MQTT (para la parte de redes)
 
@@ -138,18 +88,20 @@ El servidor tiene un **broker MQTT local** (Aedes). Las pantallas se conectan po
 ## Estructura
 
 ```
-dashboard-sos/
-├── iniciar.bat                 doble clic para arrancar
-├── server.js                   puerto COM + broker MQTT + servidor web
-├── mensaje.js                  formato binario MALLA-SOS (igual al codec de la app de Iker)
-├── public/                     la página: index.html, app.js, styles.css, tipos.js
-├── pruebas/mensaje.test.js     npm test (con una trama real armada por la app)
-└── datos/historial.json        se crea solo
+Chaski-Central-Web/
+├── iniciar.bat                  doble clic para arrancar (con ventana)
+├── Abrir-Central-Chaski.vbs     arranca la central sin ventana y abre el navegador
+├── Detener-Central-Chaski.vbs   detiene la central
+├── server.js                    puerto COM + broker MQTT + servidor web
+├── mensaje.js                   formato binario de Chaski (igual al codec de la app)
+├── estado-radio.js              estados y recibos que viajan por LoRa
+├── publicaciones.js             mensajes MQTT retenidos
+├── public/                      la página: index.html, app.js, styles.css, tipos.js
+└── datos/historial.json         se crea solo; contiene datos sensibles, no se publica
 ```
 
-## Pendiente
+## Limitaciones
 
-- Validar las nuevas respuestas y recibos con ambos ESP32 y el teléfono físicos.
-- Validar el chat por LoRa y Wi-Fi Direct con al menos dos teléfonos. No hay cifrado ni autenticación.
-- La gravedad de cada tipo (Atrapado, Médico, Incendio = crítica; Herido = alta; Otro = media) es provisional: se cambia en `public/tipos.js`.
+- No hay cifrado ni autenticación: úsala solo en una red Wi-Fi local de confianza.
+- La gravedad de cada tipo (Atrapado, Médico, Incendio = crítica; Herido = alta; Otro = media) se cambia en `public/tipos.js`.
 - El estado de la central no se propaga entre teléfonos por Wi-Fi Direct.

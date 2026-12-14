@@ -4,7 +4,7 @@ Sistema para enviar pedidos de auxilio (SOS) cuando no hay Internet ni señal ce
 
 | Carpeta | Qué contiene |
 | --- | --- |
-| [`Chaski-App-Android`](Chaski-App-Android) | App Android (Kotlin, Jetpack Compose): Wi-Fi Direct, DTN y puente BLE al nodo LoRa. Incluye el APK listo para instalar, `Chaski.apk`, y el firmware de los nodos ESP32. |
+| [`Chaski-App-Android`](Chaski-App-Android) | App Android (Kotlin, Jetpack Compose): Wi-Fi Direct, DTN y puente Bluetooth al nodo LoRa. Incluye el APK listo para instalar, `Chaski.apk`, y el firmware de los nodos ESP32. |
 | [`Chaski-Central-Web`](Chaski-Central-Web) | Central web de rescatistas (Node.js): broker MQTT, conexión USB al Nodo B y panel de casos. |
 
 Cada carpeta tiene su propio README con las instrucciones para compilar o arrancar.

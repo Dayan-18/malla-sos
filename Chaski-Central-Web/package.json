@@ -1,11 +1,10 @@
 {
-  "name": "dashboard-sos",
+  "name": "chaski-central",
   "version": "1.0.0",
-  "description": "MALLA-SOS: dashboard de la central de rescatistas (MQTT local, sin internet)",
+  "description": "Chaski: central de rescatistas (MQTT local, sin internet)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test"
+    "start": "node server.js"
   },
   "type": "module",
   "dependencies": {

@@ -29,12 +29,9 @@ import pe.upt.mallasos.data.datastore.Identity
 import pe.upt.mallasos.data.datastore.NodeMode
 import pe.upt.mallasos.data.datastore.TestConfig
 import pe.upt.mallasos.data.datastore.formatNodeId
-import pe.upt.mallasos.domain.isTestModeActive
-import pe.upt.mallasos.domain.latestLinkTimings
 import pe.upt.mallasos.domain.postPanelItems
 import pe.upt.mallasos.domain.timelineEntries
 import pe.upt.mallasos.dtn.QueuePolicy
-import pe.upt.mallasos.log.CsvExport
 import pe.upt.mallasos.service.MallaService
 import pe.upt.mallasos.ui.screens.CreateSosScreen
 import pe.upt.mallasos.ui.screens.HomeScreen
@@ -44,7 +41,6 @@ import pe.upt.mallasos.ui.screens.PostPanelScreen
 import pe.upt.mallasos.ui.screens.QueueScreen
 import pe.upt.mallasos.ui.screens.SosDetailScreen
 import pe.upt.mallasos.ui.screens.SosSentScreen
-import pe.upt.mallasos.ui.screens.TestSettingsScreen
 import pe.upt.mallasos.ui.screens.WelcomeScreen
 import pe.upt.mallasos.ui.screens.hasPairedNodeA
 import pe.upt.mallasos.codec.HEADER_SIZE
@@ -59,17 +55,8 @@ private object Routes {
     const val POST = "post"
     const val SOS_DETAIL = "sos/{uid}"
     const val NEIGHBORS = "neighbors"
-    const val SETTINGS = "settings/test"
 
     fun sosDetail(uid: String) = "sos/$uid"
-}
-
-private fun shareCsv(context: Context, export: CsvExport) {
-    val send = Intent(Intent.ACTION_SEND)
-        .setType("text/csv")
-        .putExtra(Intent.EXTRA_STREAM, export.shareUri)
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    context.startActivity(Intent.createChooser(send, "Compartir CSV"))
 }
 
 @Composable
@@ -143,8 +130,6 @@ private fun MallaNavHost(container: AppContainer, identity: Identity) {
                 onMessages = { nav.navigate(Routes.QUEUE) },
                 onNeighbors = { nav.navigate(Routes.NEIGHBORS) },
                 onPost = { nav.navigate(Routes.POST) },
-                onSecretSettings = { nav.navigate(Routes.SETTINGS) },
-                testMode = isTestModeActive(config),
                 panelPending = postPanelItems(messages).count { !it.attended && it.centralStatus < 2 },
                 onReactivate = { MallaService.start(context) },
                 loraStatus = loraStatus,
@@ -246,8 +231,6 @@ private fun MallaNavHost(container: AppContainer, identity: Identity) {
             )
         }
         composable(Routes.NEIGHBORS) {
-            val linkEvents by remember { container.database.events().observeLinkEvents() }
-                .collectAsState(initial = emptyList())
             NeighborsScreen(
                 p2p = p2p,
                 serviceRunning = serviceRunning,
@@ -255,43 +238,12 @@ private fun MallaNavHost(container: AppContainer, identity: Identity) {
                     context.getSystemService(LocationManager::class.java),
                 ),
                 goIntent = config.goIntent,
-                timings = latestLinkTimings(linkEvents),
                 knownNodes = knownNodes,
                 onSearch = container.wifiDirect::searchNow,
                 onWifiSettings = {
                     context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
                 },
                 onBack = nav::popBackStack,
-            )
-        }
-        composable(Routes.SETTINGS) {
-            val eventCount by remember { container.database.events().observeCount() }
-                .collectAsState(initial = 0)
-            TestSettingsScreen(
-                identity = identity,
-                config = config,
-                eventCount = eventCount,
-                onChange = { change -> scope.launch { container.settings.updateTestConfig(change) } },
-                onMode = { mode ->
-                    if (mode == NodeMode.NORMAL || hasPairedNodeA(context)) {
-                        scope.launch { container.settings.setMode(mode) }
-                    } else {
-                        android.widget.Toast.makeText(context, "Empareja NODO-A-UPT primero", android.widget.Toast.LENGTH_LONG).show()
-                    }
-                },
-                onExport = {
-                    val export = container.csvExporter.export(identity.nodeId)
-                    shareCsv(context, export)
-                    if (export.savedToDownloads) {
-                        "${export.rows} eventos en Descargas/MALLA-SOS"
-                    } else {
-                        "${export.rows} eventos listos para compartir"
-                    }
-                },
-                onClearLog = { scope.launch { container.database.events().deleteAll() } },
-                onBack = nav::popBackStack,
-                loraStatus = loraStatus,
-                onPing = { scope.launch { container.loraBridge.sendPing() } },
             )
         }
     }

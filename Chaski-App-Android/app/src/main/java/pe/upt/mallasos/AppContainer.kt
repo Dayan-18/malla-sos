@@ -16,7 +16,6 @@ import pe.upt.mallasos.codec.PayloadCodec
 import pe.upt.mallasos.domain.SosRepository
 import pe.upt.mallasos.dtn.MessageExchange
 import pe.upt.mallasos.dtn.TtlSweeper
-import pe.upt.mallasos.log.CsvExporter
 import pe.upt.mallasos.log.EventLogger
 import pe.upt.mallasos.p2p.ContactScheduler
 import pe.upt.mallasos.p2p.PeerContact
@@ -89,7 +88,6 @@ class AppContainer(context: Context) {
         ),
     )
 
-    val csvExporter = CsvExporter(context, database.events())
     val traffic = TrafficGenerator(settings.testConfig, sosRepository::createNormal)
 
     /** Las lápidas duran el tiempo de vida más una hora de margen (`plan.md` §5). */

@@ -236,7 +236,7 @@ class MallaService : Service() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "Red MALLA-SOS",
+                "Red Chaski",
                 NotificationManager.IMPORTANCE_LOW,
             ),
         )
@@ -251,7 +251,7 @@ class MallaService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_hub)
-            .setContentTitle("MALLA-SOS activo · $queued en cola")
+            .setContentTitle("Chaski activo · $queued en cola")
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
