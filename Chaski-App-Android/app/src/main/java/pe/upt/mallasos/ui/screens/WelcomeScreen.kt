@@ -218,7 +218,7 @@ private fun AliasStep(alias: String, onAlias: (String) -> Unit, nodeId: Int) {
 }
 
 @Composable
-private fun ModeStep(mode: NodeMode, onMode: (NodeMode) -> Unit) {
+internal fun ModeStep(mode: NodeMode, onMode: (NodeMode) -> Unit) {
     val context = LocalContext.current
     var paired by remember { mutableStateOf(hasPairedNodeA(context)) }
     LifecycleResumeEffect(Unit) {
@@ -325,7 +325,7 @@ private fun readPermissions(context: Context): PermissionState {
 
 @SuppressLint("BatteryLife") // La exención es necesaria: el teléfono lleva mensajes en el bolsillo.
 @Composable
-private fun PermissionsStep() {
+internal fun PermissionsStep() {
     val context = LocalContext.current
     var state by remember { mutableStateOf(readPermissions(context)) }
     LifecycleResumeEffect(Unit) {

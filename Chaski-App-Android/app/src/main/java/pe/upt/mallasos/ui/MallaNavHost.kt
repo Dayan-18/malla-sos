@@ -40,6 +40,7 @@ import pe.upt.mallasos.ui.screens.NetworkStatus
 import pe.upt.mallasos.ui.screens.PostPanelScreen
 import pe.upt.mallasos.ui.screens.QueueScreen
 import pe.upt.mallasos.ui.screens.SosDetailScreen
+import pe.upt.mallasos.ui.screens.SettingsScreen
 import pe.upt.mallasos.ui.screens.SosSentScreen
 import pe.upt.mallasos.ui.screens.WelcomeScreen
 import pe.upt.mallasos.ui.screens.hasPairedNodeA
@@ -55,6 +56,7 @@ private object Routes {
     const val POST = "post"
     const val SOS_DETAIL = "sos/{uid}"
     const val NEIGHBORS = "neighbors"
+    const val SETTINGS = "settings"
 
     fun sosDetail(uid: String) = "sos/$uid"
 }
@@ -138,6 +140,18 @@ private fun MallaNavHost(container: AppContainer, identity: Identity) {
                         scope.launch { container.settings.setMode(mode) }
                     }
                 },
+                onSettings = { nav.navigate(Routes.SETTINGS) },
+            )
+        }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                identity = identity,
+                onMode = { mode ->
+                    if (mode == NodeMode.NORMAL || hasPairedNodeA(context)) {
+                        scope.launch { container.settings.setMode(mode) }
+                    }
+                },
+                onBack = nav::popBackStack,
             )
         }
         composable(Routes.SOS_NEW) {

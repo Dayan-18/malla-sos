@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.size
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,13 +24,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
@@ -65,6 +64,7 @@ fun HomeScreen(
     onReactivate: () -> Unit,
     loraStatus: String,
     onMode: (NodeMode) -> Unit,
+    onSettings: () -> Unit,
 ) {
     var choosingMode by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
@@ -119,6 +119,9 @@ fun HomeScreen(
                 R.drawable.ic_tune,
                 MaterialTheme.colorScheme.onPrimaryContainer,
                 MaterialTheme.colorScheme.primaryContainer,
+                Modifier
+                    .clip(CircleShape)
+                    .clickable(onClickLabel = "Abrir configuración", onClick = onSettings),
             )
         }
         ServiceBanner(network, queued, onReactivate)
