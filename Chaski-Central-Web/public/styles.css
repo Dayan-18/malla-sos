@@ -251,18 +251,21 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 28px 72px; }
 /* ---------- diálogos ---------- */
 dialog {
   border: 1px solid var(--borde); border-radius: 20px; padding: 26px; width: min(440px, 92vw);
+  box-sizing: border-box; max-width: 92vw; overflow-x: hidden;
   background: var(--fondo); color: var(--texto); box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
 }
 [data-tema="oscuro"] dialog { background: var(--panel); }
 dialog::backdrop { background: var(--velo); }
 dialog h2 { margin: 0 0 6px; font-size: 22px; }
 dialog p { margin: 0 0 16px; color: var(--suave); }
-dialog form { display: grid; gap: 10px; }
+dialog form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 dialog label { font-weight: 800; }
 dialog input, dialog textarea, dialog select {
   padding: 11px 13px; border-radius: 11px; border: 1px solid var(--borde);
   background: var(--panel); color: var(--texto); font: inherit;
+  width: 100%; min-width: 0; box-sizing: border-box;
 }
+dialog select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 dialog input:focus, dialog textarea:focus, dialog select:focus { outline: none; border-color: var(--pizarra); box-shadow: 0 0 0 3px var(--pizarra-suave); }
 dialog button {
   padding: 11px; border-radius: 11px; border: 0;
