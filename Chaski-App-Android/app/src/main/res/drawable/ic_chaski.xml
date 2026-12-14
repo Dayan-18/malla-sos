@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo de Chaski: señal sobre montañas. Se tiñe con el color de marca. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="24.6dp"
+    android:viewportWidth="1140"
+    android:viewportHeight="1000">
+    <group
+        android:translateX="-60"
+        android:translateY="-100">
+        <path
+            android:pathData="M347,310 Q623,80 900,310"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="80"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M440,415 Q622,265 803,415"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="80"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M128,1025 L433,683 L605,858 L815,627 L1135,1025"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="80"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M623,448 a76,76 0 1,0 0.1,0 Z"
+            android:fillColor="#FF000000" />
+    </group>
+</vector>
