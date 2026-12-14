@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 enum class NodeMode(val code: Int, val label: String) {
@@ -63,8 +62,15 @@ class SettingsStore(private val context: Context) {
         }
     }
 
-    /** Configuración de red de producción: DTN propuesto y prioridad SOS, siempre la misma. */
-    val testConfig: Flow<TestConfig> = flowOf(TestConfig())
+    /**
+     * Configuración de red de producción: DTN propuesto y prioridad SOS. En Wi-Fi Direct el
+     * Rescatista pide ser el dueño del grupo (intent 15) y el Vecino cede (intent 0), así el
+     * Rescatista hace de punto central de la red.
+     */
+    val testConfig: Flow<TestConfig> = context.dataStore.data.map { prefs ->
+        val mode = enumOr(prefs[Keys.MODE], NodeMode.NORMAL)
+        TestConfig(goIntent = if (mode == NodeMode.PUESTO) "15" else "0")
+    }
 
     suspend fun setMode(mode: NodeMode) {
         context.dataStore.edit { prefs -> prefs[Keys.MODE] = mode.name }
